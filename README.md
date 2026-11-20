@@ -173,3 +173,6 @@ One thing I do not yet fully understand: I don’t fully understand how the map 
 
 
 AI disclosure: I used Claude to help build the two search boxes, turn the description and the search boxes into two separate icons, and add the button to the metro station popup.
+
+
+![alt text](<Screenshot 2026-11-20 163042.png>)
