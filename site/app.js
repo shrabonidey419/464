@@ -133,7 +133,8 @@ function drawRoute(layer, lonLats, p, from, to, colour) {
 // ---- The two map layers: metro stations and 5-minute walk areas ----
 // Both layers start empty (L.geoJSON(null, ...)). The data is added later, once the files load.
 // layerControl is the box of checkboxes on the map that turns each layer on and off.
-const layerControl = L.control.layers(null, {}, { collapsed: false }).addTo(map);
+// On a phone the layer list folds into a small icon (tap it to open), so it does not cover the map.
+const layerControl = L.control.layers(null, {}, { collapsed: window.matchMedia('(max-width: 800px)').matches }).addTo(map);
 const wheelchair = {};   // station name -> 'Yes' or 'No', from metro_stations.geojson
 
 // PART 7: one symbol per station. Fill = open grocery stores within a 500 m walk,

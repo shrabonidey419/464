@@ -65,10 +65,14 @@ main { display: flex; height: calc(100vh - var(--nav-h)); }
 .legend span.area { border: none; border-radius: 0; opacity: 0.4; }                              /* the walk areas, as see-through as on the map */
 .legend summary { cursor: pointer; font-weight: bold; }
 .legend details[open] summary { margin-bottom: 4px; }
-/* On a phone: smaller text, and the open legend stops below the layer switcher; anything taller scrolls inside it. */
+/* On a phone: smaller text, and the open legend stops below the layer switcher and the
+   "Add a store" panel in the top-right corner (about 170px); anything taller scrolls inside it. */
 @media (max-width: 800px) {
   .legend { font-size: 12px; padding: 4px 8px; }
-  .legend-body { max-height: calc(100vh - 150px - var(--nav-h)); max-height: calc(100dvh - 150px - var(--nav-h)); overflow-y: auto; }
+  .legend-body { max-height: calc(100vh - 230px - var(--nav-h)); max-height: calc(100dvh - 230px - var(--nav-h)); overflow-y: auto; }
+  /* Popups: smaller margins and text, so they cover less of the map. */
+  .leaflet-popup-content { margin: 8px 10px; font-size: 13px; line-height: 1.35; }
+  .leaflet-container a.leaflet-popup-close-button { width: 28px; height: 28px; font-size: 22px; }
 }
 
 /* ---- Navigation bar, the same on every page ---- */

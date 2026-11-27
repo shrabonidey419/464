@@ -66,6 +66,7 @@ function addMemory(map, layerControl) {
   let adding = false;    // "Add a store" mode: the next tap on the map places a store
   let myUid = "me";
   let fb = null;         // Firebase functions, shared route only
+  const small = window.matchMedia("(max-width: 800px)").matches;   // a phone: keep the panel and form compact
 
   function swatchHtml() {
     return '<span aria-hidden="true" style="display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px;border:2px solid #fff;box-shadow:0 0 0 1px #333;background:' + MEMORY.colour + '"></span>';
@@ -75,12 +76,16 @@ function addMemory(map, layerControl) {
   const Panel = L.Control.extend({
     onAdd() {
       const box = L.DomUtil.create("div", "memory-panel");
-      box.style.cssText = "background:#fff;padding:8px 10px;border-radius:8px;box-shadow:0 1px 4px rgba(0,0,0,.35);font:14px Arial,sans-serif;max-width:230px";
+      box.style.cssText = "background:#fff;border-radius:8px;box-shadow:0 1px 4px rgba(0,0,0,.35);font-family:Arial,sans-serif;" +
+        (small ? "padding:5px 6px;font-size:12px;max-width:140px" : "padding:8px 10px;font-size:14px;max-width:230px");
+      // On a phone: a short button and the count only. The legend line is already in the layer list,
+      // and downloading a GeoJSON file is a computer task, so those two are hidden.
+      const hide = small ? "display:none;" : "";
       box.innerHTML =
-        '<button type="button" data-m="add" style="width:100%;min-height:40px;font-weight:bold;cursor:pointer">Add a missing grocery store</button>' +
-        '<div data-m="status" role="status" style="margin:6px 0">Loading...</div>' +
-        '<div data-m="legend" style="margin:0 0 6px">' + swatchHtml() + MEMORY.layerName + '</div>' +
-        '<button type="button" data-m="export" style="width:100%;cursor:pointer">Download stores (GeoJSON)</button>';
+        '<button type="button" data-m="add" style="width:100%;min-height:40px;font-weight:bold;cursor:pointer">' + addLabel() + '</button>' +
+        '<div data-m="status" role="status" style="margin:' + (small ? "4px 0 0" : "6px 0") + '">Loading...</div>' +
+        '<div data-m="legend" style="' + hide + 'margin:0 0 6px">' + swatchHtml() + MEMORY.layerName + '</div>' +
+        '<button type="button" data-m="export" style="' + hide + 'width:100%;cursor:pointer">Download stores (GeoJSON)</button>';
       L.DomEvent.disableClickPropagation(box);
       return box;
     }
@@ -88,6 +93,7 @@ function addMemory(map, layerControl) {
   const panel = new Panel({ position: MEMORY.position || "topright" }).addTo(map).getContainer();
   const $ = (k) => panel.querySelector('[data-m="' + k + '"]');
   function status(text) { $("status").textContent = text; }
+  function addLabel() { return small ? "+ Add a store" : "Add a missing grocery store"; }
 
   // Only stores are drawn: older points in the same collection without a store name are skipped.
   function stores() { return points.filter((p) => p.name); }
@@ -99,7 +105,9 @@ function addMemory(map, layerControl) {
       L.circleMarker([p.lat, p.lng], { radius: 9, color: "#fff", weight: 2, fillColor: MEMORY.colour, fillOpacity: 0.95 })
         .bindPopup(() => popup(p)).addTo(layer);
     }
-    status((shared ? "Shared: " : "Saved in this browser: ") + list.length + " store" + (list.length === 1 ? "" : "s") + " added by readers");
+    const n = list.length + " store" + (list.length === 1 ? "" : "s");
+    status(small ? n + " added by readers"
+                 : (shared ? "Shared: " : "Saved in this browser: ") + n + " added by readers");
   }
 
   // A reader's words are typed by a stranger: show them with textContent, never innerHTML.
@@ -208,7 +216,9 @@ function addMemory(map, layerControl) {
   // before Leaflet sees it, so your map's own click actions (nearest place, popups) do not also fire.
   function setAdding(on) {
     adding = on;
-    $("add").textContent = on ? "Now tap the map where the store is (or press again to cancel)" : "Add a missing grocery store";
+    $("add").textContent = on
+      ? (small ? "Tap the map (or here to cancel)" : "Now tap the map where the store is (or press again to cancel)")
+      : addLabel();
     map.getContainer().style.cursor = on ? "crosshair" : "";
   }
   $("add").addEventListener("click", () => setAdding(!adding));
@@ -227,8 +237,10 @@ function addMemory(map, layerControl) {
     const id = "memf" + (++formCount) + "-";
     const form = document.createElement("form");
     form.noValidate = true;                  // we show our own, clearer error message
-    form.style.cssText = "font:14px Arial,sans-serif;min-width:200px";
-    const fieldCss = "display:block;width:100%;box-sizing:border-box;margin:2px 0 8px;font:inherit";
+    form.style.cssText = small ? "font:13px Arial,sans-serif" : "font:14px Arial,sans-serif;min-width:200px";
+    // font-size 16px on the fields stops iPhones from zooming the page in when a field is tapped.
+    const fieldCss = "display:block;width:100%;box-sizing:border-box;font:inherit;" +
+      (small ? "margin:1px 0 5px;font-size:16px" : "margin:2px 0 8px");
 
     function label(forId, text) {
       const l = document.createElement("label");
@@ -261,7 +273,7 @@ function addMemory(map, layerControl) {
     const access = select(id + "access", MEMORY.access);
 
     const note = document.createElement("textarea");
-    note.id = id + "note"; note.maxLength = MEMORY.maxNote; note.rows = 3;
+    note.id = id + "note"; note.maxLength = MEMORY.maxNote; note.rows = small ? 2 : 3;
     note.placeholder = "Optional. No names of people, please.";
     note.style.cssText = fieldCss + ";resize:vertical";
     const count = document.createElement("div");
@@ -300,8 +312,19 @@ function addMemory(map, layerControl) {
       map.closePopup();
       add(latlng.lat, latlng.lng, { name: name.value, type: type.value, access: access.value, note: note.value });
     });
-    L.popup({ minWidth: 220, maxWidth: 280 }).setLatLng(latlng).setContent(form).openOn(map);
-    setTimeout(() => name.focus(), 50);
+    if (small) {
+      // On a phone: narrower, at most 45% of the screen tall (the rest scrolls inside the popup),
+      // and the map pans so the form stays clear of the buttons in the top corners.
+      L.popup({
+        minWidth: 180, maxWidth: Math.min(260, window.innerWidth - 70),
+        maxHeight: Math.round(window.innerHeight * 0.45),
+        autoPanPaddingTopLeft: L.point(10, 150), autoPanPaddingBottomRight: L.point(10, 10)
+      }).setLatLng(latlng).setContent(form).openOn(map);
+      // No automatic focus: it would open the keyboard at once and push the form off the screen.
+    } else {
+      L.popup({ minWidth: 220, maxWidth: 280 }).setLatLng(latlng).setContent(form).openOn(map);
+      setTimeout(() => name.focus(), 50);
+    }
   }
 
   // ---------- download what is on the map ----------
