@@ -176,3 +176,13 @@ AI disclosure: I used Claude to help build the two search boxes, turn the descri
 
 
 ![alt text](<Screenshot 2026-11-20 163042.png>)
+
+## Lab 10
+
+What changed: I added three new HTML pages: `map.html` (the map), `about.html` and `data.html`. `index.html` is now a landing page with an "Open the map" button, and every page has the same menu (Home, Map, About, Data).
+
+Why: to make the map page less crowded. The description, data sources and method are now on their own pages, so the map has more room.
+
+How I checked it works: I opened the site with Live Server.
+
+AI disclosure: I used AI to create `index.html`, `data.html` and `about.html`.
