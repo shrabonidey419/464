@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>About: How far is the metro?</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="stylesheet" href="style.css?v=8" />
+</head>
+<body>
+  <nav class="site-nav" aria-label="Main">
+    <a class="site-nav-brand" href="index.html">How far is the metro?</a>
+    <ul>
+      <li><a href="index.html">Home</a></li>
+      <li><a href="map.html">Map</a></li>
+      <li><a href="about.html" aria-current="page">About</a></li>
+      <li><a href="data.html">Data</a></li>
+    </ul>
+  </nav>
+
+  <main class="page">
+    <h1>About this map</h1>
+    <p class="lead">Many students and residents in Montréal rely on the metro every day, but a station that looks close on a map can be a long or difficult walk. This map helps them see which areas have good walking access to an STM metro station and which do not.</p>
+
+    <h2>Who it is for</h2>
+    <p>Students and residents in Montréal who want to check how easy it is to walk to the metro, for example when choosing where to live.</p>
+
+    <h2>The question behind it</h2>
+    <p>Which parts of Montréal are within a 5-minute walk (about 500 m) of a metro station, and which neighbourhoods are left out?</p>
+
+    <h2>What you can do on the map</h2>
+    <ul>
+      <li><strong>Read a station:</strong> the fill is the number of open grocery stores within a 500 m walk, and the ring is the metro line. Click a station for details, including wheelchair access.</li>
+      <li><strong>See who is left out:</strong> tick <strong>5-minute walk areas</strong> on the map. Blank space is more than a 500 m walk from any station.</li>
+      <li><strong>Wheelchair users:</strong> open the <strong>Search</strong> panel and tick the box to keep only the stations you can use.</li>
+      <li><strong>Find stores near a station:</strong> type a station name in the <strong>Search</strong> panel to see every grocery store within a 500 m walk, then click a store to see its real walking route. Red routes are detours, more than 1.5 times the straight line, often because of a highway or rail line.</li>
+      <li><strong>Find the station near a store:</strong> type a store name, such as Walmart, to find its closest metro station by walking.</li>
+    </ul>
+
+    <h2>What the map does not do yet</h2>
+    <ul>
+      <li><strong>Long walks:</strong> walks are worked out up to 1,600 m (about 20 minutes). A store further than that from every station shows its straight-line distance instead, and says so. Walk times assume 80 m a minute and ignore hills, stairs and waiting at lights.</li>
+      <li><strong>Wheelchair routes:</strong> the walk areas and routes use the walking network, which includes stairs, curbs and steep streets. They are not routes checked for a wheelchair.</li>
+      <li><strong>Indoor paths:</strong> walks through malls, parking lots and the underground city are missing, so a store inside a mall can look out of reach.</li>
+      <li><strong>Grocery list:</strong> the city's grocery category also includes kiosks and pharmacies, and the data stops at the Island of Montréal, so stations in Laval and Longueuil may have a closer store than the one shown.</li>
+      <li><strong>Transfer stations:</strong> stations like Berri-UQAM and Lionel-Groulx appear under one line only, because that is how the STM file stores them.</li>
+    </ul>
+    <p>Next, I plan to focus on Côte-des-Neiges–NDG, where many students live and the Décarie expressway creates walking barriers.</p>
+
+    <h2>Who made it</h2>
+    <p>Shraboni Dey, for GEOG 464 (Programming for Geospatial Technologies) at Concordia University, 2026. The map is built with <a href="https://leafletjs.com/">Leaflet</a>, and the data was prepared in Python notebooks. See the <a href="data.html">Data page</a> for sources and method.</p>
+    <p>I used Claude (an AI assistant) to help write the walking-network notebook, the search panels and parts of the map code. I chose what to build and which options to use.</p>
+
+    <p><a class="button" href="map.html">Open the map</a></p>
+  </main>
+</body>
+</html>

@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>How far is the metro? STM stations in Montréal</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <!-- Leaflet: the map library. Loaded from the internet, nothing to install. -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <!-- The ?v= number forces phones to load the new file. Raise it each time you change style.css or app.js. -->
+  <link rel="stylesheet" href="style.css?v=8" />
+</head>
+<body>
+  <nav class="site-nav" aria-label="Main">
+    <a class="site-nav-brand" href="index.html">How far is the metro?</a>
+    <ul>
+      <li><a href="index.html">Home</a></li>
+      <li><a href="map.html" aria-current="page">Map</a></li>
+      <li><a href="about.html">About</a></li>
+      <li><a href="data.html">Data</a></li>
+    </ul>
+  </nav>
+
+  <main>
+  <!-- Two buttons on the map open the two panels: the search (🔍) and the description (i).
+       app.js moves them into the top-left corner of the map (the zoom buttons go bottom-left). -->
+  <div id="panelButtons">
+    <button type="button" id="infoToggle" class="panel-toggle" data-panel="info" aria-label="About this map" aria-expanded="false" aria-controls="infoPanel">i</button>
+    <button type="button" id="searchToggle" class="panel-toggle" data-panel="search" aria-expanded="false" aria-controls="searchPanel"><span aria-hidden="true">🔍</span> Search</button>
+  </div>
+
+  <!-- The search panel: open when the page loads on a computer, behind the 🔍 button on a phone. -->
+  <aside id="searchPanel" class="panel" aria-label="Search">
+    <button type="button" class="panel-close" aria-label="Close the search">&times;</button>
+    <h2 class="panel-title"><span aria-hidden="true">🔍</span> Search</h2>
+
+    <label class="control">
+      <input type="checkbox" id="accessibleOnly" />
+      Show only wheelchair-accessible stations
+    </label>
+    <p id="status">Loading stations...</p>
+
+    <form id="storeSearch" class="control">
+      <label for="storeName">Find the closest metro station to a grocery store:</label>
+      <input type="search" id="storeName" placeholder="e.g. Walmart, Couche-Tard" autocomplete="off" />
+      <button type="submit">Search</button>
+    </form>
+    <ul id="searchResults"></ul>
+
+    <form id="stationSearch" class="control">
+      <label for="stationName">Type a metro station to see every open grocery store within a 500 m walk. Then choose a store to see its walking route:</label>
+      <input type="search" id="stationName" list="stationNames" placeholder="Loading stations..." autocomplete="off" disabled />
+      <datalist id="stationNames"></datalist>
+      <button type="submit" disabled>Show stores</button>
+    </form>
+    <div id="pickerResults"></div>
+  </aside>
+
+  <!-- The description: behind the "i" button, so the map has more room. -->
+  <aside id="infoPanel" class="panel" aria-label="About this map">
+    <button type="button" class="panel-close" aria-label="Close the description">&times;</button>
+    <h1>How far is the metro? Walking access to STM stations in Montréal</h1>
+    <p>Many students and residents in Montreal rely on the metro every day, but a station that looks close on a map can be a long or difficult walk. This map helps them see which areas have good walking access to an STM metro station and which do not.</p>
+
+    <h2>This map is for</h2>
+    <p>Students and residents in Montreal who want to check how easy it is to walk to the metro.</p>
+
+    <h2>What you can do here</h2>
+    <ul>
+      <li><strong>Read a station:</strong> the fill is the number of open grocery stores within a 500 m walk, and the ring is the metro line. Click it for details, including wheelchair access.</li>
+      <li><strong>See who is left out:</strong> tick <strong>5-minute walk areas</strong> on the map. Blank space is more than a 500 m walk from any station.</li>
+      <li><strong>Wheelchair users:</strong> open the <strong>🔍 Search</strong> panel and tick the box to keep only the stations you can use.</li>
+      <li><strong>Type a station name</strong> in the <strong>🔍 Search</strong> panel to see every grocery store within a 500 m walk, then click a store (in the list or on the map) to see its real walking route. Red routes are detours, more than 1.5 times the straight line, often because of a highway or rail line.</li>
+    </ul>
+
+    <h2>Not in this iteration</h2>
+    <ul>
+      <li><strong>Long walks:</strong> walks are worked out up to 1,600 m (about 20 minutes). A store further than that from every station, such as in the West Island, shows its straight-line distance instead, and says so. Walk times assume 80 m a minute and ignore hills, stairs and waiting at lights.</li>
+      <li><strong>Wheelchair routes:</strong> the walk areas and routes use the walking network, which includes stairs, curbs and steep streets. With the wheelchair box ticked they show the area near an accessible station, not a route checked for a wheelchair.</li>
+      <li><strong>Paths OpenStreetMap does not have:</strong> walks through malls, parking lots and the underground city are missing, so a store inside a mall (for example at Angrignon) can look out of reach.</li>
+      <li><strong>A stricter grocery list:</strong> the city's grocery category also includes kiosks and pharmacies, and the data stops at the Island of Montréal, so stations in Laval and Longueuil may have a closer store than the one shown.</li>
+      <li><strong>One borough focus:</strong> I kept the whole metro network to keep the pipeline simple; next I will focus on Côte-des-Neiges–NDG, where many students live and the Décarie expressway creates walking barriers.</li>
+      <li><strong>Transfer stations:</strong> stations like Berri-UQAM and Lionel-Groulx appear under one line only, because that is how the STM file stores them.</li>
+    </ul>
+
+    <h2>Where this comes from</h2>
+    <ul>
+      <li><a href="https://www.donneesquebec.ca/recherche/fr/dataset/a0073997-3a02-4c34-8acf-758a2ee950f4">STM bus and metro lines and stops</a>, Société de transport de Montréal. Licence: <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Accessed 3 October 2026.</li>
+      <li><a href="https://donnees.montreal.ca/en/dataset/etablissements-alimentaires">Établissements alimentaires (food establishments)</a>, Ville de Montréal. Licence: <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Accessed 23 October 2026. Filtered to the grocery type (Épicerie) and to open stores.</li>
+      <li>Walking network © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors (<a href="https://opendatacommons.org/licenses/odbl/">ODbL</a>), downloaded with OSMnx on 8 November 2026.</li>
+      <li>Basemap © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors.</li>
+    </ul>
+  </aside>
+
+  <div id="map"></div>
+  </main>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="app.js?v=7"></script>
+  <script src="memory.js"></script>
+<script>addMemory(map);</script>
+</body>
+</html>

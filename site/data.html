@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Data: How far is the metro?</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="stylesheet" href="style.css?v=8" />
+</head>
+<body>
+  <nav class="site-nav" aria-label="Main">
+    <a class="site-nav-brand" href="index.html">How far is the metro?</a>
+    <ul>
+      <li><a href="index.html">Home</a></li>
+      <li><a href="map.html">Map</a></li>
+      <li><a href="about.html">About</a></li>
+      <li><a href="data.html" aria-current="page">Data</a></li>
+    </ul>
+  </nav>
+
+  <main class="page">
+    <h1>Data and method</h1>
+    <p class="lead">The map combines open data from the STM, the City of Montréal and OpenStreetMap. This page lists where each dataset comes from, what I changed, and which files the map loads.</p>
+
+    <h2>Sources</h2>
+    <ul>
+      <li><a href="https://www.donneesquebec.ca/recherche/fr/dataset/a0073997-3a02-4c34-8acf-758a2ee950f4">STM bus and metro lines and stops (GTFS)</a>, Société de transport de Montréal. Licence: <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Accessed 3 October 2026.</li>
+      <li><a href="https://donnees.montreal.ca/en/dataset/etablissements-alimentaires">Établissements alimentaires (food establishments)</a>, Ville de Montréal. Licence: <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Accessed 23 October 2026.</li>
+      <li>Walking network © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors (<a href="https://opendatacommons.org/licenses/odbl/">ODbL</a>), downloaded with OSMnx on 8 November 2026.</li>
+      <li>Basemap © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors.</li>
+    </ul>
+
+    <h2>How the data was prepared</h2>
+    <ol>
+      <li><strong>Metro stations.</strong> I filtered the STM GTFS stops to metro stations in QGIS (68 stations). The notebook <code>notebooks/MetroStops.ipynb</code> renamed the columns, turned the wheelchair codes into Yes/No, worked out each station's line from its stop ID, and checked that all 68 stations are inside Montréal.</li>
+      <li><strong>Grocery stores.</strong> The city's file has 54,783 food establishments of all kinds. I kept only the grocery type (Épicerie) in QGIS, then kept only the open stores. Of those, 1,227 have a location and appear on the map.</li>
+      <li><strong>Walking distances.</strong> The notebook <code>notebooks/walkNetwork.ipynb</code> downloads Montréal's walking network from OpenStreetMap with OSMnx and uses networkx to find the streets within a 500 m walk of each station. That gives each station a walking area (not a circle), the open grocery stores inside it, and the walking route to each one.</li>
+      <li><strong>Detours.</strong> For each route, the detour ratio is the walking distance divided by the straight-line distance. Routes above 1.5 are drawn in red.</li>
+    </ol>
+
+    <h2>Files the map loads</h2>
+    <p>All files are GeoJSON in the <code>Data</code> folder.</p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th scope="col">File</th><th scope="col">Features</th><th scope="col">What it holds</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>metro_stations.geojson</code></td><td>68 points</td><td>Each station's name, line and wheelchair access.</td></tr>
+          <tr><td><code>MetroNearestGroceryWalk.geojson</code></td><td>68 points</td><td>Each station, the number of open grocery stores within a 500 m walk, and its closest store with the walking route and detour ratio.</td></tr>
+          <tr><td><code>GroceryNearestMetroWalk.geojson</code></td><td>1,227 points</td><td>Each open grocery store, its closest station by walking, the route and the detour ratio. Used by the store search.</td></tr>
+          <tr><td><code>MetroWalk500m.geojson</code></td><td>68 polygons</td><td>The area within a 500 m walk of each station (the 5-minute walk areas layer).</td></tr>
+          <tr><td><code>MetroWalkRoutes.geojson</code></td><td>1,134 lines</td><td>One walking route from a station to each grocery store within its walking area, with the walking and straight-line distances.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>Limits of the data</h2>
+    <ul>
+      <li>The city's grocery category also includes kiosks and pharmacies.</li>
+      <li>The grocery data stops at the Island of Montréal, so stations in Laval and Longueuil may have a closer store than the one shown.</li>
+      <li>OpenStreetMap does not include walks through malls, parking lots or the underground city.</li>
+      <li>Transfer stations appear under one line only, because that is how the STM file stores them.</li>
+    </ul>
+
+    <p><a class="button" href="map.html">Open the map</a></p>
+  </main>
+</body>
+</html>
