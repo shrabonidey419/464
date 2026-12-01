@@ -1,35 +1,38 @@
 /* PRESENTATION: how the page looks. */
-/* Two panels, the search (🔍) and the description (i). One is open at a time, or none,
-   chosen by body[data-panel]. The buttons that open them sit in the map's top-left corner. */
+/* The search panel (🔍) is open or closed, chosen by body[data-panel].
+   The button that opens it sits in the map's top-left corner. */
 :root { --nav-h: 52px; }   /* height of the navigation bar; the map fills the screen below it */
 body { margin: 0; font-family: Arial, Helvetica, sans-serif; background: #fff; color: #222; }
 main { display: flex; height: calc(100vh - var(--nav-h)); }
 .panel { flex: 0 0 380px; box-sizing: border-box; overflow-y: auto; padding: 10px 16px; background: #1F2D5A; color: #fff; }
-.panel h1 { margin: 0; font-size: 20px; }
 .panel h2 { margin: 14px 0 4px; font-size: 15px; }
 .panel .panel-title { margin: 4px 0 10px; font-size: 18px; }
 .panel p { margin: 4px 0 0; font-size: 14px; color: #DCBD23; }
 .panel ul { margin: 4px 0 0; padding-left: 18px; font-size: 14px; }
 .panel a { color: #DCBD23; }
 #map { flex: 1; height: calc(100vh - var(--nav-h)); }
+/* Read by screen readers but not shown: takes no space on the page. */
+.visually-hidden {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+}
 .panel-close {
   position: sticky; top: 0; float: right; margin: 0 -6px 0 8px;
   width: 32px; height: 32px; border: none; border-radius: 50%;
   background: #DCBD23; color: #1F2D5A; font: bold 22px/1 Arial, sans-serif; cursor: pointer;
 }
-/* The buttons that open the panels, in the top-left corner: the description (i) above, the search below. */
+/* The button that opens the search panel, in the top-left corner. */
 #panelButtons { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
 .panel-toggle {
   height: 44px; padding: 0 16px; border-radius: 22px; border: 2px solid #fff;
   background: #1F2D5A; color: #DCBD23; font: bold 16px Arial, Helvetica, sans-serif;
   box-shadow: 0 1px 6px rgba(0, 0, 0, 0.4); cursor: pointer;
 }
-#infoToggle { width: 44px; padding: 0; border-radius: 50%; font: bold italic 22px Georgia, serif; }
 .panel-toggle[aria-expanded="true"] { background: #DCBD23; color: #1F2D5A; }
-/* On a computer the open panel sits beside the map; with both closed the map gets the whole width. */
+/* On a computer the open panel sits beside the map; when it is closed the map gets the whole width. */
 @media (min-width: 801px) {
   .panel { display: none; }
-  body[data-panel="search"] #searchPanel, body[data-panel="info"] #infoPanel { display: block; }
+  body[data-panel="search"] #searchPanel { display: block; }
 }
 /* On a phone the map fills the screen and the open panel slides up from the bottom, over the map. */
 @media (max-width: 800px) {
@@ -42,7 +45,7 @@ main { display: flex; height: calc(100vh - var(--nav-h)); }
     transform: translateY(100%); visibility: hidden;
     transition: transform 0.25s, visibility 0.25s;
   }
-  body[data-panel="search"] #searchPanel, body[data-panel="info"] #infoPanel { transform: none; visibility: visible; }
+  body[data-panel="search"] #searchPanel { transform: none; visibility: visible; }
 }
 /* The button in a station's popup that shows its grocery stores. */
 .popup-button {

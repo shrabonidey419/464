@@ -1,7 +1,7 @@
-// Lab 3: metro stations and grocery access (Parts 6 to 8).
+// How far is the metro? The map page: metro stations, walk areas and walking routes to grocery stores.
 //
 // HOW THIS FILE IS ORGANISED
-// This script runs once, top to bottom, when index.html loads it. It uses Leaflet (the "L" object),
+// This script runs once, top to bottom, when map.html loads it. It uses Leaflet (the "L" object),
 // a library for web maps. In order, it:
 //   1. makes the map and its basemap,
 //   2. sets up colours and the walking-distance helpers,
@@ -9,7 +9,7 @@
 //   4. adds the wheelchair checkbox and the legend,
 //   5. downloads the data files with fetch() and fills the layers once they arrive,
 //   6. sets up the two search boxes (by grocery store, by station),
-//   7. sets up the side panels and their buttons.
+//   7. sets up the search panel and its button.
 // fetch() does not wait: the rest of the file keeps running while the files download.
 // That is why the code uses .then(...) and Promise.all([...]) - they say "run this once the files are in".
 
@@ -53,11 +53,9 @@ map.getPane('pickedArea').style.pointerEvents = 'none';
 // PART 8: one colour per metro line.
 // An object used as a lookup table: colours['Green'] gives '#16e164'. The station rings, routes and legend use it.
 const colours = { Green: '#16e164', Yellow: 'rgb(225, 235, 28)', Orange: 'rgb(255, 128, 0)', Blue: '#0072ce' };
-const AREA_COLOUR = '#1F2D5A';   // the walk areas, in the page's navy what is the function of this ? is it for metro legend color?
-// Answer: no, it is not a metro line colour. AREA_COLOUR is the fill of the "5-minute walk areas" layer
-// (walkAreaLayer, below) and of that layer's little square in the legend (updateLegend, below).
-// The metro line colours are in the colours object above.
-
+// AREA_COLOUR is not a metro line colour: it fills the "5-minute walk areas" layer (walkAreaLayer, below)
+// and that layer's square in the legend (updateLegend, below), in the page's navy.
+const AREA_COLOUR = '#1F2D5A';
 
 
 // Graduated colour for grocery counts, light to dark.
@@ -683,10 +681,11 @@ function buildStationSearch() {
 
 Promise.all([stationsLoaded, walkLoaded]).then(buildStationSearch);
 
-// ---- Two panels: the search (🔍) and the description (i) ----
-// One open at a time, or none. Their buttons sit in the map's top-left corner,
+// ---- The search panel (🔍) ----
+// Open or closed. Its button sits in the map's top-left corner,
 // and the zoom in / zoom out buttons in the bottom-left corner.
-// panelButtons takes the buttons already written in index.html (id="panelButtons") and places them on the map.
+// panelButtons takes the button already written in map.html (id="panelButtons") and places it on the map.
+// (The description used to be a second panel behind an "i" button; it is now the About page.)
 const panelButtons = L.control({ position: 'topleft' });
 panelButtons.onAdd = function () {
   const div = document.getElementById('panelButtons');
@@ -697,10 +696,10 @@ panelButtons.addTo(map);
 L.control.zoom({ position: 'bottomleft' }).addTo(map);
 
 const toggles = document.querySelectorAll('.panel-toggle');
-// setPanel(name) opens one panel, or closes both when name is ''. The CSS reads body's data-panel
-// to show the right panel. aria-expanded tells screen readers which button's panel is open.
+// setPanel(name) opens the panel ('search'), or closes it when name is ''. The CSS reads body's data-panel
+// to show the panel. aria-expanded tells screen readers whether the button's panel is open.
 // invalidateSize() tells Leaflet the map's size changed, so it redraws to fill the new space.
-function setPanel(name) {   // 'search', 'info' or '' for none
+function setPanel(name) {   // 'search' or '' for none
   if (name) { document.body.dataset.panel = name; } else { delete document.body.dataset.panel; }
   toggles.forEach(function (b) { b.setAttribute('aria-expanded', b.dataset.panel === name ? 'true' : 'false'); });
   map.invalidateSize();   // on a computer the map gets wider or narrower when a panel opens or closes
@@ -716,7 +715,7 @@ toggles.forEach(function (b) {
     if (document.body.dataset.panel === 'search' && !PHONE.matches) { document.getElementById('stationName').focus(); }
   });
 });
-// Each panel's close (×) button and the Escape key close any open panel.
+// The panel's close (×) button and the Escape key close it.
 document.querySelectorAll('.panel-close').forEach(function (b) {
   b.addEventListener('click', function () { setPanel(''); });
 });
