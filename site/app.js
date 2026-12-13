@@ -541,7 +541,11 @@ function showPicked(feature) {
 
   picked = { station: p.station, layer: layer, markers: markers };
   restack();
-  map.fitBounds(view, { padding: [30, 30] });
+  // On a phone the open panel covers the bottom of the map, so leave that much room at the
+  // bottom: the station and its stores then show in the part of the map above the panel.
+  const panelOpen = PHONE.matches && document.body.dataset.panel === 'search';
+  const below = panelOpen ? document.getElementById('searchPanel').offsetHeight : 0;
+  map.fitBounds(view, { paddingTopLeft: [30, 30], paddingBottomRight: [30, 30 + below] });
 }
 
 // clearPicked() removes the station box's result: the text in the panel and, if a station
@@ -729,3 +733,12 @@ document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { se
     if (button && !button.dataset.keepOpen && PHONE.matches) { setPanel(''); }
   });
 });
+// On a phone, opening a popup (for example by tapping a store on the map) closes the panel too,
+// so the popup is not squeezed into the strip of map above the panel.
+map.on('popupopen', function () {
+  if (PHONE.matches && document.body.dataset.panel) { setPanel(''); }
+});
+// On a phone, the map slides a new popup down below the buttons in the top corners
+// (Search on the left; layers and "Add a store" on the right, about 150 px tall), so they do not cover it.
+// Setting it on L.Popup.prototype.options makes it the default for every popup on the map.
+if (PHONE.matches) { L.Popup.prototype.options.autoPanPaddingTopLeft = L.point(10, 150); }

@@ -225,4 +225,4 @@ How I checked it works: I opened the site with Live Server.
 
 Later: I removed the "i" button from the map, because the description it opened is now the About page, and added a heading for screen readers to the map page.
 
-AI disclosure: I used AI to create `index.html`, `data.html` and `about.html`.
+AI disclosure: I used AI to create  `index.html`, `data.html` and `about.html`. and clean the leftover code.
